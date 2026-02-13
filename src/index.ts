@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { appendFile } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
