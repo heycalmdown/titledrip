@@ -101,13 +101,24 @@ async function getBrowserTab(appName: string): Promise<{ tabTitle?: string; tabU
   return {};
 }
 
+function formatSlackMessage(event: Event): string {
+  const parts = [`💧 *${event.app}* — ${event.windowTitle}`];
+  if (event.tabTitle && event.tabTitle !== event.windowTitle) {
+    parts[0] = `💧 *${event.app}* — ${event.tabTitle}`;
+  }
+  if (event.tabUrl) {
+    parts.push(`    <${event.tabUrl}>`);
+  }
+  return parts.join("\n");
+}
+
 async function postWebhook(event: Event): Promise<void> {
   if (!WEBHOOK_URL) return;
   try {
     await fetch(WEBHOOK_URL, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(event),
+      body: JSON.stringify({ text: formatSlackMessage(event) }),
     });
   } catch {
     // POC: ignore webhook errors
